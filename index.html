@@ -2,155 +2,151 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Mini Instagram</title>
+  <title>Mini Blog Compartido</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #fafafa; margin: 0; }
-    header { background: #fff; padding: 12px; border-bottom: 1px solid #ddd; font-weight: bold; position: sticky; top: 0; }
-    .feed { max-width: 500px; margin: 20px auto; display: grid; gap: 20px; }
-    .post { background: #fff; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
-    .post-header { padding: 10px; font-weight: bold; }
-    .post img { width: 100%; display: block; }
-    .actions { display: flex; gap: 12px; padding: 10px; font-size: 22px; cursor: pointer; }
-    .likes { padding: 0 10px; font-weight: bold; }
-    .caption { padding: 0 10px; }
-    .comments { padding: 0 10px 10px; font-size: 14px; color: #333; }
-    .comment { margin-top: 4px; }
-    .comment-box { display: flex; border-top: 1px solid #ddd; }
-    .comment-box input { flex: 1; border: none; padding: 10px; font-size: 14px; }
-    .comment-box button { border: none; background: none; color: #0095f6; font-weight: bold; padding: 0 12px; cursor: pointer; }
-    .fab { position: fixed; bottom: 20px; right: 20px; background: #2563eb; color: #fff; border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 28px; cursor: pointer; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-    .modal-content { background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; }
-    .modal-content input, .modal-content textarea { width: 100%; margin: 8px 0; padding: 8px; }
-    .modal-content button { margin-top: 8px; padding: 8px 12px; }
+    body { font-family: Arial; background: #fafafa; margin:0; }
+    header{background:#fff;padding:12px;border-bottom:1px solid #ddd;font-weight:bold;position:sticky;top:0;}
+    .feed{max-width:500px;margin:20px auto;display:grid;gap:20px;}
+    .post{background:#fff;border:1px solid #ddd;border-radius:10px;overflow:hidden;}
+    .post-header{padding:10px;font-weight:bold;}
+    .post img{width:100%;display:block;}
+    .actions{display:flex;gap:12px;padding:10px;font-size:22px;cursor:pointer;}
+    .likes{padding:0 10px;font-weight:bold;}
+    .caption{padding:0 10px;}
+    .comments{padding:0 10px 10px;font-size:14px;color:#333;}
+    .comment{margin-top:4px;}
+    .comment-box{display:flex;border-top:1px solid #ddd;}
+    .comment-box input{flex:1;border:none;padding:10px;font-size:14px;}
+    .comment-box button{border:none;background:none;color:#0095f6;font-weight:bold;padding:0 12px;cursor:pointer;}
+    .fab{position:fixed;bottom:20px;right:20px;background:#2563eb;color:#fff;border:none;width:50px;height:50px;border-radius:50%;font-size:28px;cursor:pointer;}
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;}
+    .modal-content{background:#fff;padding:20px;border-radius:10px;width:90%;max-width:400px;}
+    .modal-content input, .modal-content textarea{width:100%;margin:8px 0;padding:8px;}
+    .modal-content button{margin-top:8px;padding:8px 12px;}
   </style>
 </head>
 <body>
-  <header>📸 Mini Instagram</header>
+<header>📸 Mini Blog Compartido</header>
 
-  <div class="feed" id="feed"></div>
+<div class="feed" id="feed"></div>
+<button class="fab" id="openBtn">+</button>
 
-  <button class="fab" id="openBtn">+</button>
-
-  <div class="modal" id="modal">
-    <div class="modal-content">
-      <h2>Nueva publicación</h2>
-      <input type="text" id="username" placeholder="Usuario" />
-      <input type="file" id="image" accept="image/*" />
-      <textarea id="caption" placeholder="Escribe un pie de foto..."></textarea>
-      <button id="publish">Publicar</button>
-      <button id="cancel">Cancelar</button>
-      <div id="errorMsg" style="color:red; margin-top:10px;"></div>
-    </div>
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2>Nueva publicación</h2>
+    <input type="text" id="username" placeholder="Usuario" />
+    <input type="file" id="image" accept="image/*" />
+    <textarea id="caption" placeholder="Escribe un pie de foto..."></textarea>
+    <button id="publish">Publicar</button>
+    <button id="cancel">Cancelar</button>
+    <div id="errorMsg" style="color:red;margin-top:10px;"></div>
   </div>
+</div>
 
-  <script>
-    const feed = document.getElementById("feed");
-    const modal = document.getElementById("modal");
-    const openBtn = document.getElementById("openBtn");
-    const publishBtn = document.getElementById("publish");
-    const cancelBtn = document.getElementById("cancel");
-    const usernameInput = document.getElementById("username");
-    const imageInput = document.getElementById("image");
-    const captionInput = document.getElementById("caption");
-    const errorMsg = document.getElementById("errorMsg");
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
-    // 🔹 Cargar posts guardados
-    let posts = JSON.parse(localStorage.getItem("posts")) || [];
+<script>
+  // 🔹 Configura tu Firebase
+  const firebaseConfig = {
+    apiKey: "TU_API_KEY",
+    authDomain: "TU_PROYECTO.firebaseapp.com",
+    projectId: "TU_PROYECTO",
+    storageBucket: "TU_PROYECTO.appspot.com",
+    messagingSenderId: "TU_SENDER_ID",
+    appId: "TU_APP_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const feed = document.getElementById("feed");
+  const modal = document.getElementById("modal");
+  const openBtn = document.getElementById("openBtn");
+  const publishBtn = document.getElementById("publish");
+  const cancelBtn = document.getElementById("cancel");
+  const usernameInput = document.getElementById("username");
+  const imageInput = document.getElementById("image");
+  const captionInput = document.getElementById("caption");
+  const errorMsg = document.getElementById("errorMsg");
 
-    openBtn.onclick = () => modal.style.display = "flex";
-    cancelBtn.onclick = () => modal.style.display = "none";
+  openBtn.onclick = ()=> modal.style.display="flex";
+  cancelBtn.onclick = ()=> modal.style.display="none";
 
-    publishBtn.onclick = () => {
-      errorMsg.textContent = "";
-      const user = usernameInput.value.trim() || "Anónimo";
-      const caption = captionInput.value.trim();
-      const file = imageInput.files[0];
+  // 🔹 Publicar post
+  publishBtn.onclick = () => {
+    errorMsg.textContent = "";
+    const user = usernameInput.value.trim() || "Anónimo";
+    const caption = captionInput.value.trim();
+    const file = imageInput.files[0];
+    if(!file){ errorMsg.textContent="Selecciona una imagen."; return; }
 
-      if (!file) {
-        errorMsg.textContent = "Por favor selecciona una imagen.";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const newPost = {
-          user,
-          img: reader.result,
-          caption,
-          likes: 0,
-          liked: false,
-          comments: []
-        };
-        posts.unshift(newPost);
-        savePosts();
-        renderPosts();
-        modal.style.display = "none";
-        usernameInput.value = "";
-        imageInput.value = "";
-        captionInput.value = "";
-      };
-      reader.readAsDataURL(file);
-    };
-
-    function renderPosts() {
-      feed.innerHTML = "";
-      posts.forEach((post, index) => {
-        const div = document.createElement("div");
-        div.className = "post";
-        div.innerHTML = `
-          <div class="post-header">
-            ${post.user}
-          </div>
-          <img src="${post.img}" alt="foto" />
-          <div class="actions">
-            <span onclick="toggleLike(${index})">${post.liked ? "❤️" : "🤍"}</span>
-            <span onclick="focusComment(${index})">💬</span>
-          </div>
-          <div class="likes">${post.likes} Me gusta</div>
-          <div class="caption"><b>${post.user}</b> ${post.caption}</div>
-          <div class="comments" id="comments-${index}">
-            ${post.comments.map(c => `<div class="comment"><b>${c.user}:</b> ${c.text}</div>`).join("")}
-          </div>
-          <div class="comment-box">
-            <input type="text" id="commentInput-${index}" placeholder="Agrega un comentario..." />
-            <button onclick="addComment(${index})">Publicar</button>
-          </div>
-        `;
-        feed.appendChild(div);
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      await db.collection("posts").add({
+        user,
+        caption,
+        img: reader.result,
+        likes: 0,
+        comments: [],
+        date: firebase.firestore.FieldValue.serverTimestamp()
       });
-    }
-
-    function savePosts() {
-      localStorage.setItem("posts", JSON.stringify(posts));
-    }
-
-    // 🔹 Likes
-    window.toggleLike = (i) => {
-      posts[i].liked = !posts[i].liked;
-      posts[i].likes += posts[i].liked ? 1 : -1;
-      savePosts();
-      renderPosts();
+      modal.style.display="none";
+      usernameInput.value="";
+      imageInput.value="";
+      captionInput.value="";
     };
+    reader.readAsDataURL(file);
+  };
 
-    // 🔹 Comentarios
-    window.addComment = (i) => {
-      const input = document.getElementById(`commentInput-${i}`);
-      const text = input.value.trim();
-      if (text) {
-        posts[i].comments.push({ user: "Tú", text });
-        input.value = "";
-        savePosts();
-        renderPosts();
-      }
-    };
+  // 🔹 Mostrar posts en tiempo real
+  db.collection("posts").orderBy("date","desc").onSnapshot(snapshot=>{
+    feed.innerHTML="";
+    snapshot.forEach(doc=>{
+      const post = doc.data();
+      const id = doc.id;
+      const div=document.createElement("div");
+      div.className="post";
+      div.innerHTML=`
+        <div class="post-header">${post.user}</div>
+        <img src="${post.img}" alt="foto"/>
+        <div class="actions">
+          <span onclick="toggleLike('${id}')">${post.liked?"❤️":"🤍"}</span>
+          <span onclick="focusComment('${id}')">💬</span>
+        </div>
+        <div class="likes">${post.likes||0} Me gusta</div>
+        <div class="caption"><b>${post.user}</b> ${post.caption}</div>
+        <div class="comments" id="comments-${id}">
+          ${(post.comments||[]).map(c=>`<div class="comment"><b>${c.user}:</b> ${c.text}</div>`).join("")}
+        </div>
+        <div class="comment-box">
+          <input type="text" id="commentInput-${id}" placeholder="Agrega un comentario..."/>
+          <button onclick="addComment('${id}')">Publicar</button>
+        </div>
+      `;
+      feed.appendChild(div);
+    });
+  });
 
-    window.focusComment = (i) => {
-      document.getElementById(`commentInput-${i}`).focus();
-    };
+  // 🔹 Funciones para likes y comentarios
+  window.toggleLike=async(id)=>{
+    const docRef=db.collection("posts").doc(id);
+    const docSnap=await docRef.get();
+    const post=docSnap.data();
+    await docRef.update({likes:(post.likes||0)+1});
+  };
 
-    // 🔹 Mostrar al cargar
-    renderPosts();
-  </script>
-</body>
-</html>
+  window.addComment=async(id)=>{
+    const input=document.getElementById(`commentInput-${id}`);
+    const text=input.value.trim();
+    if(!text) return;
+    const docRef=db.collection("posts").doc(id);
+    await docRef.update({
+      comments: firebase.firestore.FieldValue.arrayUnion({user:"Tú", text})
+    });
+    input.value="";
+  };
+
+  window.focusComment=(id)=>{
+    document.getElementById(`commentInput-${id}`).focus();
+  };
+</script>
